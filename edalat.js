@@ -1,0 +1,63 @@
+(() => {
+  'use strict';
+  const products = [
+    {id:'royal',name:'GOLD SCENT رویال',latin:'ROYAL EXTRAIT',price:13950,tone:'#b3842e',family:'warm',notes:[['آغازین','زعفران و ترنج','72%'],['میانی','رز دمشقی و چرم','58%'],['پایانی','عنبر و صندل','91%']]},
+    {id:'oud',name:'GOLD SCENT عود',latin:'OUD ABSOLU',price:15200,tone:'#684229',family:'woody',notes:[['آغازین','فلفل سیاه','48%'],['میانی','عود لائوسی','84%'],['پایانی','لابدانوم و مشک','96%']]},
+    {id:'black',name:'GOLD SCENT بلک',latin:'BLACK NOIR',price:12750,tone:'#3a405c',family:'woody',notes:[['آغازین','گریپ‌فروت تلخ','44%'],['میانی','بنفشه و سدر','67%'],['پایانی','وتیور و کهربا','89%']]},
+    {id:'silver',name:'GOLD SCENT سیلور',latin:'SILVER AIR',price:10900,tone:'#8196a5',family:'fresh',notes:[['آغازین','لیمو و نرولی','87%'],['میانی','چای سفید','62%'],['پایانی','مشک سفید','52%']]},
+    {id:'rose',name:'GOLD SCENT رز',latin:'ROSE PRÉCIEUSE',price:13200,tone:'#8c3f52',family:'warm',notes:[['آغازین','فلفل صورتی','54%'],['میانی','رز صدپر','95%'],['پایانی','وانیل ماداگاسکار','67%']]},
+    {id:'azure',name:'GOLD SCENT آزور',latin:'AZURE DAWN',price:11200,tone:'#2c6680',family:'fresh',notes:[['آغازین','دریای مدیترانه','82%'],['میانی','اسطوخودوس','64%'],['پایانی','خزه بلوط','57%']]},
+    {id:'velvet',name:'GOLD SCENT ولوت',latin:'VELVET AMBER',price:13850,tone:'#77513b',family:'warm',notes:[['آغازین','دارچین','62%'],['میانی','خرما و رزین','77%'],['پایانی','عنبر خاکستری','92%']]},
+    {id:'sandal',name:'GOLD SCENT صندل',latin:'SANTAL ۸۸',price:12200,tone:'#aa8a58',family:'woody',notes:[['آغازین','هل سبز','52%'],['میانی','چوب صندل','90%'],['پایانی','دانه تونکا','74%']]}
+  ];
+  const sets = {
+    day:{title:'صبح روشن',subtitle:'برای روزهایی که با حضور آرام شروع می‌شوند.',product:'GOLD SCENT سیلور',notes:['نرولی','چای سفید','مشک سفید'],tone:'#8196a5',add:'silver'},
+    evening:{title:'غروب باشکوه',subtitle:'گرم، پوشیده و دقیق؛ برای وقتی که دیده‌شدن مهم است.',product:'GOLD SCENT رویال',notes:['زعفران','رز دمشقی','صندل'],tone:'#b3842e',add:'royal'},
+    night:{title:'شبِ مخملی',subtitle:'عمیق و ماندگار؛ رایحه‌ای که در حافظه می‌ماند.',product:'GOLD SCENT عود',notes:['فلفل سیاه','عود','لابدانوم'],tone:'#684229',add:'oud'}
+  };
+  const signature = {id:'signature-set',name:'ست کامل امضای GOLD SCENT',latin:'SIGNATURE COLLECTION',price:36900,tone:'#b3842e'};
+  const $ = (s, root=document) => root.querySelector(s);
+  const toFa = (value) => Number(value).toLocaleString('fa-IR');
+  const nPercent = (s) => s.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const productById = (id) => products.find(p => p.id === id) || (id === signature.id ? signature : null);
+  let cart = JSON.parse(localStorage.getItem('edalat-cart') || '[]');
+  let activeFilter = 'all'; let activeOccasion = 'day'; let toastTimer;
+
+  function showToast(message){ const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2600); }
+  function productMarkup(p){ return `<article class="product-card ${p.id==='royal'?'featured':''}" data-family="${p.family}" style="--tone:${p.tone};--tone-glow:${p.tone}55"><div class="product-image"><div class="mini-bottle" data-label="${p.latin.replace(' ','&#10;')}"></div></div><div class="product-info"><div class="product-top"><div><h3>${p.name}</h3><small>${p.latin}</small></div><span class="product-price">${toFa(p.price)} افغانی</span></div><div class="note-tabs">${p.notes.map((n,i)=>`<button class="note-tab ${i===0?'active':''}" type="button" data-note="${i}">${n[0]}</button>`).join('')}</div><div class="note-bars">${p.notes.map((n,i)=>`<span class="note-bar ${i===0?'active':''}" style="height:${n[2]}"></span>`).join('')}</div><p class="note-description">${p.notes[0][1]} · غلظت عطر ${nPercent(p.notes[0][2])}</p><div class="product-actions"><button type="button" class="view-product" data-product="${p.id}">جزئیات عطر</button><button type="button" class="add-product" data-add="${p.id}">+ افزودن به سبد</button></div></div></article>`; }
+  function renderProducts(){ $('#productGrid').innerHTML=products.filter(p=>activeFilter==='all'||p.family===activeFilter).map(productMarkup).join(''); }
+  function renderOccasion(){ const item=sets[activeOccasion]; $('#occasionPanel').innerHTML=`<div class="occasion-visual" style="background:radial-gradient(circle at 64% 55%,${item.tone},#0f0f0e 72%)"><div class="occasion-bottle" data-name="${item.product.replace('GOLD SCENT ','')}"></div></div><div class="occasion-content"><p class="eyebrow"><span></span> پیشنهاد GOLD SCENT</p><h3>${item.title}</h3><p>${item.subtitle}</p><div class="occasion-notes">${item.notes.map(n=>`<span>${n}</span>`).join('')}</div><button class="button button-gold" data-add="${item.add}" type="button">افزودن به سبد <i>+</i></button></div>`; }
+  function saveCart(){ localStorage.setItem('edalat-cart',JSON.stringify(cart)); }
+  function addToCart(id){ const found=cart.find(i=>i.id===id); if(found) found.quantity++; else cart.push({id,quantity:1}); saveCart(); renderCart(); showToast(`${productById(id).name} به سبد اضافه شد.`); }
+  function cartDetail(){ return cart.map(item=>({...productById(item.id),quantity:item.quantity})).filter(Boolean); }
+  function renderCart(){ const items=cartDetail(); const count=items.reduce((sum,i)=>sum+i.quantity,0); $('#cartCount').textContent=toFa(count); $('#cartSubhead').textContent=`${toFa(count)} قلم انتخاب شده`; $('#cartItems').innerHTML=items.length?items.map(item=>`<div class="cart-row"><div class="cart-thumb" style="--carttone:${item.tone}"></div><div><h4>${item.name}</h4><p>${toFa(item.price)} افغانی</p><div class="quantity"><button data-quantity="${item.id}" data-delta="1" type="button">+</button><span>${toFa(item.quantity)}</span><button data-quantity="${item.id}" data-delta="-1" type="button">−</button></div></div><button class="remove-item" data-remove="${item.id}" type="button">حذف</button></div>`).join(''):'<div class="cart-empty">سبد شما هنوز خالی است.<br />یک عطر امضادار انتخاب کنید.</div>'; const total=items.reduce((sum,i)=>sum+i.price*i.quantity,0); $('#cartTotal').textContent=`${toFa(total)} افغانی`; }
+  function changeQty(id,delta){ const item=cart.find(i=>i.id===id); if(!item)return; item.quantity+=delta; if(item.quantity<1)cart=cart.filter(i=>i.id!==id); saveCart(); renderCart(); }
+  function openCart(){ document.body.classList.add('cart-open'); $('#cartDrawer').setAttribute('aria-hidden','false'); }
+  function closeCart(){ document.body.classList.remove('cart-open'); $('#cartDrawer').setAttribute('aria-hidden','true'); }
+  function initInteractions(){
+    const savedTheme=localStorage.getItem('edalat-theme'); if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+    $('#themeToggle').addEventListener('click',()=>{ const next=document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=next; localStorage.setItem('edalat-theme',next); });
+    $('#openCart').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeCart); $('#cartScrim').addEventListener('click',closeCart);
+    $('#checkout').addEventListener('click',()=>{ if(!cart.length){showToast('نخست یک عطر را به سبد اضافه کنید.');return;} showToast('برای تکمیل سفارش، مشاور GOLD SCENT در خدمت شما است.'); });
+    document.addEventListener('click',event=>{ const add=event.target.closest('[data-add]'); if(add){addToCart(add.dataset.add);return;} const qty=event.target.closest('[data-quantity]'); if(qty){changeQty(qty.dataset.quantity,Number(qty.dataset.delta));return;} const remove=event.target.closest('[data-remove]'); if(remove){cart=cart.filter(i=>i.id!==remove.dataset.remove);saveCart();renderCart();return;} const filter=event.target.closest('[data-filter]'); if(filter){activeFilter=filter.dataset.filter;document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('active',f===filter));renderProducts();return;} const occasion=event.target.closest('[data-occasion]'); if(occasion){activeOccasion=occasion.dataset.occasion;document.querySelectorAll('.occasion-tab').forEach(t=>t.classList.toggle('active',t===occasion));renderOccasion();return;} const note=event.target.closest('.note-tab'); if(note){const card=note.closest('.product-card');const product=products.find(p=>p.id===card.querySelector('[data-add]').dataset.add);const index=Number(note.dataset.note);card.querySelectorAll('.note-tab').forEach((n,i)=>n.classList.toggle('active',i===index));card.querySelectorAll('.note-bar').forEach((n,i)=>n.classList.toggle('active',i===index));card.querySelector('.note-description').textContent=`${product.notes[index][1]} · غلظت عطر ${nPercent(product.notes[index][2])}`;return;} const view=event.target.closest('.view-product'); if(view){const product=productById(view.dataset.product);showToast(`${product.name}: ${product.notes.map(n=>n[1]).join('، ')}`);}});
+  }
+  function initThree(){
+    const canvas=$('#bottleCanvas'); if(!canvas || !window.THREE) return;
+    const scene=new THREE.Scene(); const camera=new THREE.PerspectiveCamera(33,1,.1,100); camera.position.set(0,.2,14); const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const root=new THREE.Group(); scene.add(root);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(4.1,6.7,1.7),new THREE.MeshPhysicalMaterial({color:0x2a2117,metalness:.72,roughness:.18,transmission:.18,thickness:1.5,transparent:true,opacity:.64})); body.scale.set(.84,1,.84); root.add(body);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(3.9,1.55,1.85),new THREE.MeshStandardMaterial({color:0x111111,metalness:.9,roughness:.22})); cap.position.y=4.15; root.add(cap);
+    const collar=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,.6,36),new THREE.MeshStandardMaterial({color:0xc39a38,metalness:1,roughness:.18})); collar.position.y=3.05; root.add(collar);
+    const belt=new THREE.Mesh(new THREE.CylinderGeometry(2.04,2.04,.38,44),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.9,roughness:.26})); belt.position.y=-.05; belt.scale.z=.43; root.add(belt);
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.4),new THREE.MeshStandardMaterial({color:0xf0e1b9,metalness:.35,roughness:.5})); label.position.set(0,-.85,.87); root.add(label);
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.15,6.75,1.72)),new THREE.LineBasicMaterial({color:0xe8c45e,transparent:true,opacity:.4})); edges.scale.set(.84,1,.84);root.add(edges);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(4.9,.012,6,80),new THREE.MeshBasicMaterial({color:0xd4af37,transparent:true,opacity:.34}));halo.rotation.x=Math.PI/2.9;halo.rotation.z=.3;scene.add(halo);
+    scene.add(new THREE.AmbientLight(0xffe9b0,.65));const key=new THREE.PointLight(0xf5c158,28,30);key.position.set(4,7,8);scene.add(key);const fill=new THREE.PointLight(0x5577ff,9,25);fill.position.set(-6,-1,5);scene.add(fill);
+    const stars=new THREE.BufferGeometry();const points=[];for(let i=0;i<140;i++){points.push((Math.random()-.5)*18,(Math.random()-.5)*18,(Math.random()-.5)*7)}stars.setAttribute('position',new THREE.Float32BufferAttribute(points,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0xd4af37,size:.025,transparent:true,opacity:.75})));
+    function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}resize();window.addEventListener('resize',resize);
+    let mouseX=0,mouseY=0,scrollProgress=0;window.addEventListener('pointermove',e=>{mouseX=(e.clientX/innerWidth-.5)*.6;mouseY=(e.clientY/innerHeight-.5)*.3});
+    const animate=()=>{root.rotation.y+=(mouseX-root.rotation.y)*.035;root.rotation.x+=(mouseY-root.rotation.x)*.035;root.rotation.z=Math.sin(performance.now()*.0005)*.035+scrollProgress*.24;root.position.y=Math.sin(performance.now()*.001)*.13-scrollProgress*.6;halo.rotation.z+=.0015;renderer.render(scene,camera);requestAnimationFrame(animate)};animate();
+    const visual=$('.hero-shot-wrap'); if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);gsap.to(visual,{rotate:32,y:70,scale:.82,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true,onUpdate:self=>scrollProgress=self.progress}})} else {window.addEventListener('scroll',()=>{scrollProgress=Math.min(1,Math.max(0,scrollY/(innerHeight*.9)));visual.style.transform=`translateY(${scrollProgress*70}px) rotate(${scrollProgress*32}deg) scale(${1-scrollProgress*.18})`},{passive:true})}
+  }
+  renderProducts(); renderOccasion(); renderCart(); initInteractions(); initThree();
+})();

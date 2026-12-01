@@ -1,0 +1,2 @@
+/* Valid transform values for the interactive scene. Kept separate so the scene degrades gracefully. */
+.hero{--scene-x:0px;--scene-y:0px;--scene-rotate-x:0deg;--scene-rotate-y:0deg}.scene-bottle{transform:translate3d(var(--scene-x),calc(var(--scene-y) + var(--scene-lift)),80px) rotateY(var(--scene-rotate-y)) rotateX(var(--scene-rotate-x))}.scene-orbit{transform:rotateX(70deg) rotateZ(var(--scene-rotate-y)) translateZ(-30px)}.orbit-two{transform:rotateY(72deg) rotateZ(var(--scene-rotate-y)) translateZ(-70px)}
